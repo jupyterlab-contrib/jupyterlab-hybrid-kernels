@@ -4,4 +4,5 @@ node_modules
 **/package.json
 !/package.json
 jupyterlab_hybrid_kernels
+eslint.config.mjs
 .venv

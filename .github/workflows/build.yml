@@ -61,7 +61,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.14'
       - uses: actions/download-artifact@v8
@@ -96,14 +96,21 @@ jobs:
         uses: actions/deploy-pages@v4
 
   test_isolated:
+    name: Test isolated (Python ${{ matrix.python-version }})
     needs: build
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest and the highest supported versions
+        python-version: ['3.11', '3.15']
+
     steps:
     - name: Install Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.14'
+        python-version: ${{ matrix.python-version }}
         architecture: 'x64'
     - uses: actions/download-artifact@v8
       with:
@@ -161,7 +168,9 @@ jobs:
         key: ${{ runner.os }}-${{ hashFiles('ui-tests/yarn.lock') }}
 
     - name: Install browser
-      run: jlpm playwright install chromium
+      run: |
+        set -eux
+        jlpm playwright install chromium --only-shell
       working-directory: ui-tests
 
     - name: Execute integration tests
