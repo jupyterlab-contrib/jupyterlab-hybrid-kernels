@@ -1,7 +1,25 @@
 {
   "packages": {
+    "awk": {},
+    "findutils": {
+      "modules": {
+        "find": {}
+      }
+    },
     "git2cpp": {},
+    "jq": {},
+    "lua-static": {
+      "modules": {
+        "lua": {},
+        "luac": {}
+      }
+    },
     "nano": {},
+    "ripgrep": {
+      "modules": {
+        "rg": {}
+      }
+    },
     "tree": {},
     "vim": {}
   },
