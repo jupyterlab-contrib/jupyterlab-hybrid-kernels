@@ -2,7 +2,7 @@ import type { KernelSpec, ServerConnection } from '@jupyterlab/services';
 import { BaseManager, KernelSpecManager } from '@jupyterlab/services';
 
 import type { IKernelSpecs } from '@jupyterlite/services';
-import { LiteKernelSpecClient } from '@jupyterlite/services';
+import { KernelSpecs, LiteKernelSpecClient } from '@jupyterlite/services';
 
 import type { ISignal } from '@lumino/signaling';
 import { Signal } from '@lumino/signaling';
@@ -111,5 +111,37 @@ export namespace HybridKernelSpecManager {
      * The server settings.
      */
     serverSettings?: ServerConnection.ISettings;
+  }
+}
+
+/**
+ * In-browser kernel specs that rename xeus wasm kernels on registration so
+ * they don't clash with server kernels of the same name (e.g. xpython), and
+ * both appear in the Launcher and route to the right manager.
+ */
+export class HybridLiteKernelSpecs extends KernelSpecs {
+  register(options: KernelSpecs.IKernelOptions): void {
+    const { spec, create } = options;
+    if (!spec || !HybridLiteKernelSpecs.isXeusLiteSpec(spec)) {
+      return super.register(options);
+    }
+    super.register({
+      spec: {
+        ...spec,
+        name: `${spec.name}-lite`,
+        display_name: `${spec.display_name} (lite)`
+      },
+      create
+    });
+  }
+}
+
+export namespace HybridLiteKernelSpecs {
+  /**
+   * Whether a spec was registered by @jupyterlite/xeus-extension, which adds
+   * an `envName` (the xeus environment name) to each spec it registers.
+   */
+  export function isXeusLiteSpec(spec: KernelSpec.ISpecModel): boolean {
+    return typeof (spec as { envName?: unknown }).envName === 'string';
   }
 }

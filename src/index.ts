@@ -14,7 +14,8 @@ import {
   IKernelManager,
   IKernelSpecManager,
   IServerSettings,
-  ISessionManager
+  ISessionManager,
+  SessionManager
 } from '@jupyterlab/services';
 
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
@@ -22,15 +23,14 @@ import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import {
   IKernelClient,
   IKernelSpecs,
-  KernelSpecs,
   LiteKernelClient
 } from '@jupyterlite/services';
 
 import { HybridKernelManager } from './kernel';
 
-import { HybridKernelSpecManager } from './kernelspec';
+import { HybridKernelSpecManager, HybridLiteKernelSpecs } from './kernelspec';
 
-import { HybridSessionManager } from './session';
+import { HybridSessionAPIClient } from './session';
 
 /**
  * Initialization data for the jupyterlab-hybrid-kernels extension.
@@ -143,7 +143,7 @@ const liteKernelSpecManagerPlugin: ServiceManagerPlugin<IKernelSpecs> = {
   autoStart: true,
   provides: IKernelSpecs,
   activate: (_: null): IKernelSpecs => {
-    return new KernelSpecs();
+    return new HybridLiteKernelSpecs();
   }
 };
 
@@ -164,12 +164,15 @@ const sessionManagerPlugin: ServiceManagerPlugin<Session.IManager> = {
     kernelSpecs: IKernelSpecs,
     serverSettings: ServerConnection.ISettings | undefined
   ): Session.IManager => {
-    console.log('Using the HybridSessionManager');
-    return new HybridSessionManager({
-      kernelClient,
+    console.log('Using the HybridSessionAPIClient');
+    return new SessionManager({
       kernelManager,
-      kernelSpecs,
-      serverSettings
+      serverSettings,
+      sessionAPIClient: new HybridSessionAPIClient({
+        kernelClient,
+        kernelSpecs,
+        serverSettings
+      })
     });
   }
 };

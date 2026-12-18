@@ -1,0 +1,7 @@
+name: temp-deploy
+channels:
+  - https://prefix.dev/emscripten-forge/6x
+  - https://prefix.dev/conda-forge
+dependencies:
+  - xeus-python
+  - scipy
