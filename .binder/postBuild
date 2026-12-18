@@ -1,4 +1,19 @@
 #!/usr/bin/env bash
+set -eux
 
+# jupyterlite-xeus needs micromamba on the PATH to create the emscripten
+# environment, and the pip package does not provide it.
+if ! command -v micromamba; then
+  mamba install -y -c conda-forge micromamba
+fi
+
+# Build the in-browser xeus kernels into dist/xeus, which is served by
+# jupyter_server_config.py.
+jupyter lite build --output-dir dist --XeusAddon.environment_file=docs/lite-environment.yml
+
+jupyter kernelspec remove xpython-raw -y || true
+
+# Symlink rather than copy, so that the config can find dist/xeus next to the
+# real file.
 mkdir -p ~/.jupyter
-cp jupyter_server_config.py ~/.jupyter/
+ln -sf "$PWD/jupyter_server_config.py" ~/.jupyter/jupyter_server_config.py

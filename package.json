@@ -110,6 +110,10 @@
             "@jupyterlite/services": {
                 "singleton": true,
                 "bundled": true
+            },
+            "@jupyterlite/xeus-extension": {
+                "singleton": true,
+                "bundled": false
             }
         }
     },
